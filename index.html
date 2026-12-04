@@ -11,13 +11,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
 :root {
-  --sky: #B6E1F5; --blue: #4A7BC0; --blue-d: #3A659F; --ink: #16181D; --muted: #5E6472;
+  --sky: #B6E1F5; --blue: #4A7BC0; --blue-d: #3A659F; --fill: #3D69A8; --ink: #16181D; --muted: #5E6472;
   --paper: #FFFFFF; --line: #D5DCE6; --ok: #2F8F5B; --no: #D2504A; --star: #F5A623;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
+
 body {
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   background: var(--sky); color: var(--ink); overflow: hidden;
@@ -31,49 +34,62 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* start */
 #start { background: url(img/cover.webp) center bottom / cover no-repeat, var(--sky); align-items: center; }
 #start h1 { margin: 3vh 0 0; font-size: clamp(44px, 7.4vw, 92px); font-weight: 800; letter-spacing: -0.02em; }
-#start .event { margin-top: 6px; font-size: clamp(20px, 2.2vw, 28px); color: var(--blue-d); font-weight: 600; }
+#start .event { margin-top: 6px; font-size: clamp(20px, 2.2vw, 28px); color: #2E5689; font-weight: 700; }
 #start .pick { margin-top: 3.5vh; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; width: min(92vw, 1100px); }
 #start .pick button { padding: 40px 0; border-radius: 26px; background: var(--paper);
   border: 2px solid var(--blue); color: var(--blue-d); font-size: clamp(34px, 4.2vw, 54px); font-weight: 800;
   box-shadow: 0 6px 0 var(--blue); }
 #start .pick button:active { transform: translateY(5px); box-shadow: none; }
-#start .rule { margin-top: 20px; font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; padding: 12px 22px; color: var(--ink); background: rgba(255,255,255,.75);
-  padding: 8px 14px; border-radius: 10px; }
+#start .rule { margin-top: 20px; font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; padding: 16px 28px; color: var(--ink); background: rgba(255,255,255,.8);
+  border-radius: 14px; }
 #start .staff { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
   font-size: 22px; color: var(--muted); background: rgba(255,255,255,.75); padding: 14px 22px; border-radius: 14px; }
 
 /* quiz top bar */
 .bar { display: flex; align-items: center; gap: 14px; min-height: 56px; }
-.chip { background: var(--blue); color: #fff; font-weight: 800; border-radius: 999px; padding: 10px 22px; font-size: 28px; }
+.chip { background: var(--fill); color: #fff; font-weight: 800; border-radius: 999px; padding: 10px 22px; font-size: 28px; }
 .meta { color: var(--muted); font-size: 24px; font-weight: 700; }
-.dots { display: flex; gap: 6px; margin-left: auto; }
-.dots i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.8); border: 1.5px solid var(--blue); }
+.dots { display: flex; gap: 8px; margin-left: auto; }
+.dots i { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.8); border: 1.5px solid var(--blue); }
 .dots i.ok { background: var(--ok); border-color: var(--ok); }
 .dots i.no { background: var(--no); border-color: var(--no); }
 .dots i.now { background: var(--blue); }
-.timer { min-width: 88px; text-align: center; font-weight: 800; font-size: 36px; color: var(--blue-d);
-  background: var(--paper); border-radius: 16px; padding: 8px 18px; font-variant-numeric: tabular-nums; }
-.timer.over { color: #fff; background: var(--no); }
+.timer { min-width: 132px; text-align: center; font-weight: 800; font-size: 64px; line-height: 1; color: #fff;
+  background: var(--fill); border-radius: 20px; padding: 10px 20px; font-variant-numeric: tabular-nums; }
+.timer small { font-size: 30px; margin-left: 2px; }
+.timer.warn { background: #E08A1E; }
+.timer.over { background: var(--no); font-size: 34px; padding: 18px 20px; }
+/* countdown bar under the top bar: readable from across the table */
+.tbar { height: 14px; margin-top: 10px; background: rgba(255,255,255,.7); border-radius: 8px; overflow: hidden; }
+.tbar i { display: block; height: 100%; width: 100%; background: var(--blue); border-radius: 8px; transition: width 1s linear, background .2s; }
+.tbar.warn i { background: #E08A1E; } .tbar.over i { background: var(--no); }
 .home { font-size: 24px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.8); padding: 14px 20px; border-radius: 14px; }
 
 /* question body: characters on both sides, content in the middle */
-.stage { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 16px; padding-bottom: 6px; }
-.content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; }
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; gap: 26px; }
+.content { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; width: 100%; }
 /* the two answer buttons: one row, centred under the question, same size */
-.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: min(920px, 94%); margin: 0 auto; }
-.choice { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 140px; padding: 10px 24px;
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: min(1040px, 96%); }
+.choice { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 170px; padding: 10px 28px;
   background: var(--paper); border: 3px solid var(--blue); border-radius: 28px; box-shadow: 0 7px 0 var(--blue); transition: transform .06s; }
-.choice img { width: 116px; height: 116px; border-radius: 22px; object-fit: cover; }
-.choice span { font-size: clamp(46px, 5.4vw, 64px); font-weight: 800; color: var(--blue-d); letter-spacing: -0.01em; }
-.choice:active { transform: translateY(7px); box-shadow: none; }
+.choice img { width: 140px; height: 140px; border-radius: 22px; object-fit: cover; }
+.choice span { font-size: clamp(58px, 6.6vw, 84px); font-weight: 800; color: var(--blue-d); letter-spacing: -0.01em; }
+.choice:active, .choice.picked { transform: translateY(7px); box-shadow: none; }
+.choice.picked { background: var(--fill); } .choice.picked span { color: #fff; }
+/* answer screen: the character holds the answer on its blank sign */
+.sign { position: relative; width: 100%; max-width: 280px; }
+.sign img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 24px; display: block; }
+.sign b { position: absolute; left: 50%; transform: translate(-50%, -50%); color: var(--blue-d); white-space: nowrap; font-size: clamp(26px, 3.4vw, 42px); }
+.sign.robot b { top: 63%; }
+.sign.kid b { top: 51%; }
 .lines { background: var(--paper); border-radius: 22px; padding: 3vh 3vw; width: min(920px, 100%); text-align: center; font-weight: 600; line-height: 1.55;
   box-shadow: 0 2px 0 rgba(74,123,192,.25); max-width: 100%; }
-.prompt { margin-top: 14px; font-size: clamp(24px, 2.8vw, 34px); font-weight: 800; color: var(--blue-d); text-align: center; }
-.photo { max-width: 100%; max-height: 100%; min-height: 0; flex: 1; object-fit: contain; border-radius: 14px; background: #fff; }
-.pair { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; min-height: 0; }
+.prompt { margin-top: 18px; font-size: clamp(44px, 5.4vw, 66px); font-weight: 800; color: var(--blue-d); text-align: center; }
+.photo { max-width: 100%; max-height: 40vh; min-height: 0; object-fit: contain; border-radius: 14px; background: #fff; }
+.pair { height: 40vh; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; min-height: 0; }
 .pair figure { margin: 0; position: relative; display: flex; min-height: 0; }
 .pair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 14px; }
-.pair figcaption { position: absolute; left: 12px; top: 12px; background: var(--blue); color: #fff; font-weight: 800;
+.pair figcaption { position: absolute; left: 12px; top: 12px; background: var(--fill); color: #fff; font-weight: 800;
   font-size: 34px; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; }
 
 /* answer */
@@ -82,8 +98,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .ans.pic { grid-template-columns: 42% 1fr; }
 .ans.pic .photo { max-height: 70vh; width: 100%; }
 .ans .char img { width: 100%; max-width: 280px; aspect-ratio: 1; object-fit: cover; border-radius: 24px; }
-.card { background: var(--paper); border-radius: 24px; padding: 28px 34px; box-shadow: 0 2px 0 rgba(74,123,192,.25); min-height: 0; max-height: 100%; overflow: auto; }
-.verdict { display: inline-block; font-weight: 800; font-size: 32px; color: #fff; border-radius: 999px; padding: 8px 20px; margin-bottom: 12px; }
+.ans:not(.wide):not(.pic) .card { position: relative; overflow: visible; }
+.ans:not(.wide):not(.pic) .card::before { content: ''; position: absolute; left: -22px; top: 50%; margin-top: -22px;
+  border: 22px solid transparent; border-right-color: var(--paper); border-left: 0; }
+.card { background: var(--paper); border-radius: 28px; padding: 30px 38px; box-shadow: 0 2px 0 rgba(74,123,192,.25); min-height: 0; max-height: 100%; overflow: auto; }
+.verdict { display: inline-block; font-weight: 800; font-size: 40px; color: #fff; border-radius: 999px; padding: 8px 26px; margin-bottom: 12px; }
 .verdict.ok { background: var(--ok); } .verdict.no { background: var(--no); } .verdict.skip { background: var(--muted); }
 .card h2 { margin: 0 0 12px; font-size: clamp(44px, 5.2vw, 66px); color: var(--blue-d); }
 .card p { margin: 0; font-size: clamp(26px, 3.1vw, 38px); line-height: 1.55; }
@@ -91,22 +110,23 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .card .src { margin-top: 12px; color: var(--muted); font-size: 16px; }
 .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 .mini figure { margin: 0; position: relative; }
-.mini img { width: 100%; height: 30vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; }
+.mini img { width: 100%; height: 16vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; }
 .mini figcaption { position: absolute; left: 8px; top: 8px; font-weight: 800; color: #fff; border-radius: 12px; padding: 6px 14px; font-size: 22px; }
-.mini .ai { background: var(--blue); } .mini .hu { background: var(--muted); }
-.next { margin-top: 16px; align-self: flex-end; background: var(--blue); color: #fff; font-weight: 800; font-size: clamp(36px, 3.8vw, 46px);
+.mini .ai { background: var(--fill); } .mini .hu { background: var(--muted); }
+.next { margin-top: 20px; min-width: 360px; min-height: 100px; background: var(--fill); color: #fff; font-weight: 800; font-size: clamp(36px, 3.8vw, 46px);
   border-radius: 20px; padding: 22px 72px; box-shadow: 0 5px 0 var(--blue-d); }
 .next:active { transform: translateY(3px); box-shadow: none; }
-.foot { display: flex; justify-content: flex-end; }
+.foot { display: flex; justify-content: center; padding-bottom: 20px; }
 
 /* result */
 #result { align-items: center; justify-content: center; text-align: center; }
-#result .score { font-size: clamp(72px, 11vw, 140px); font-weight: 800; color: var(--blue-d); line-height: 1; }
+#result .score { font-size: clamp(110px, 16vw, 200px); font-weight: 800; color: var(--blue-d); line-height: 1; }
 #result .score small { font-size: .4em; color: var(--muted); }
 #result .msg { margin-top: 10px; font-size: clamp(40px, 5vw, 60px); font-weight: 800; }
 #result .sub { margin-top: 10px; font-size: clamp(24px, 2.9vw, 34px); color: var(--muted); }
 #result .row { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-#result .row b { width: 80px; height: 80px; border-radius: 18px; display: grid; place-items: center; color: #fff; font-size: 26px; }
+#result .row b { width: 84px; height: 96px; border-radius: 18px; display: grid; place-items: center; align-content: center; gap: 2px; color: #fff; font-size: 22px; line-height: 1.1; }
+#result .row b i { font-style: normal; font-size: 32px; font-family: 'Jua', sans-serif; }
 #result .row b.ok { background: var(--ok); } #result .row b.no { background: var(--no); }
 #result .rc { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); width: min(22vw, 250px); border-radius: 24px; }
 #result .rc.left { left: 3vw; } #result .rc.right { right: 3vw; }
@@ -127,11 +147,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #log .tools { margin-top: 18px; display: flex; gap: 10px; padding-bottom: 20px; }
 
 @media (max-width: 760px) {
+  .meta, .dots { display: none; } .bar { justify-content: space-between; }
+  .timer { min-width: 0; font-size: 40px; } .choice { padding: 10px 12px; } .choice span { font-size: 40px; }
+  .next { min-width: 60%; }
+  #start .pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #start .pick button { padding: 22px 0; font-size: 30px; }
   .choices { gap: 14px; }
   .choice { min-height: 96px; gap: 10px; }
   .choice img { width: 64px; height: 64px; }
   .ans { grid-template-columns: 1fr; } .ans .char { display: none; }
 }
+/* Jua: round, hand-lettered feel that matches the crayon art; used for everything the visitor reads at a glance.
+   Pretendard stays for the quiz text itself and the longer explanations. */
+#start h1, #start .pick button, #start .rule, .prompt, .choice span, .chip, .timer, .verdict, .card h2, .next,
+#result .score, #result .msg, .pair figcaption, .sign b, .home, .staff, .meta { font-family: 'Jua', 'Pretendard Variable', sans-serif; font-weight: 400; }
 </style>
 </head>
 <body>
@@ -139,8 +168,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 <section id="start" class="screen on">
   <h1>AI일까, 사람일까?</h1>
   <div class="event">GDG Seoul DevFest 2026</div>
+  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 프리퀀시</div>
   <div class="pick" id="pick"></div>
-  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 도장</div>
   <button class="staff" id="openLog">기록</button>
 </section>
 
@@ -152,6 +181,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
     <div class="dots" id="dots"></div>
     <div class="timer" id="timer"></div>
   </div>
+  <div class="tbar" id="tbar"><i id="tfill"></i></div>
   <div id="body" style="flex:1; display:flex; flex-direction:column; min-height:0; overflow:hidden; padding-top:12px;"></div>
 </section>
 
@@ -217,16 +247,23 @@ function header(q) {
 function startTimer() {
   stopTimer();
   let left = SECONDS;
-  const t = $('timer');
-  t.classList.remove('over'); t.style.visibility = 'visible';
-  t.textContent = `${left}초`;
-  tick = setInterval(() => {
-    left -= 1;
-    if (left > 0) { t.textContent = `${left}초`; return; }
-    t.textContent = '시간 끝'; t.classList.add('over'); stopTimer(true);
-  }, 1000);
+  const t = $('timer'), bar = $('tbar'), fill = $('tfill');
+  const paint = () => {
+    const warn = left <= 3 && left > 0;
+    t.classList.toggle('warn', warn); bar.classList.toggle('warn', warn);
+    t.classList.toggle('over', left <= 0); bar.classList.toggle('over', left <= 0);
+    t.innerHTML = left > 0 ? `${left}<small>초</small>` : '시간 끝';
+    fill.style.width = `${Math.max(0, left) / SECONDS * 100}%`;
+  };
+  t.style.visibility = 'visible'; bar.style.visibility = 'visible';
+  fill.style.transition = 'none'; fill.style.width = '100%'; void fill.offsetWidth; fill.style.transition = '';
+  paint();
+  tick = setInterval(() => { left -= 1; paint(); if (left <= 0) stopTimer(true); }, 1000);
 }
-function stopTimer(keep) { clearInterval(tick); tick = null; if (!keep) $('timer').style.visibility = 'hidden'; }
+function stopTimer(keep) {
+  clearInterval(tick); tick = null;
+  if (!keep) { $('timer').style.visibility = 'hidden'; $('tbar').style.visibility = 'hidden'; }
+}
 
 function textBlock(lines, big) {
   const n = lines.join('').length;
@@ -253,7 +290,11 @@ function ask() {
     choices = btn('AI', 'char_robot') + btn('사람', 'char_kid');
   }
   body.innerHTML = `<div class="stage"><div class="content">${main}${prompt}</div><div class="choices">${choices}</div></div>`;
-  body.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => answer(b.dataset.a));
+  body.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
+    if (body.dataset.locked) return; // ignore a second tap while the choice flashes
+    body.dataset.locked = '1'; b.classList.add('picked');
+    setTimeout(() => { delete body.dataset.locked; answer(b.dataset.a); }, 220);
+  });
   show('quiz');
   startTimer();
 }
@@ -300,9 +341,9 @@ function finish() {
   const total = QUIZ[S.set].filter((q) => q.level !== '보너스').length;
   $('score').innerHTML = `${score}<small> / ${total}</small>`;
   const pass = score >= PASS;
-  $('msg').textContent = pass ? '도장 받으세요!' : `${PASS}개부터 도장이에요`;
-  $('sub').textContent = pass ? '스태프에게 프리퀀시를 보여 주세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
-  $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}</b>`).join('');
+  $('msg').textContent = pass ? '프리퀀시 받으세요!' : `${PASS}개부터 프리퀀시를 드려요`;
+  $('sub').textContent = pass ? '스태프에게 프리퀀시를 받아 가세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
+  $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}<i>${m ? 'O' : 'X'}</i></b>`).join('');
   save({ t: Date.now(), set: S.set + 1, marks: S.marks.map((m) => (m ? 1 : 0)), score });
   show('result');
 }
@@ -317,7 +358,7 @@ function renderLog() {
   const a = load();
   const stamps = a.filter((r) => r.score >= PASS).length;
   const avg = a.length ? (a.reduce((s, r) => s + r.score, 0) / a.length).toFixed(1) : '-';
-  $('nums').innerHTML = [['참여', a.length], ['도장', stamps], ['평균 점수', avg]]
+  $('nums').innerHTML = [['참여', a.length], ['프리퀀시 지급', stamps], ['평균 점수', avg]]
     .map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
   $('tables').innerHTML = QUIZ.map((qs, s) => {
     const rs = a.filter((r) => r.set === s + 1);
