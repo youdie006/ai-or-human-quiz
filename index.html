@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>AI일까, 사람일까?</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI일까 사람일까">
+<meta name="theme-color" content="#4A7BC0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root {
+  --sky: #B6E1F5; --blue: #4A7BC0; --blue-d: #3A659F; --ink: #16181D; --muted: #5E6472;
+  --paper: #FFFFFF; --line: #D5DCE6; --ok: #2F8F5B; --no: #D2504A; --star: #F5A623;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  background: var(--sky); color: var(--ink); overflow: hidden;
+  -webkit-user-select: none; user-select: none; word-break: keep-all;
+}
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.screen { position: fixed; inset: 0; display: none; flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+.screen.on { display: flex; }
+
+/* start */
+#start { background: url(img/cover.webp) center bottom / cover no-repeat, var(--sky); align-items: center; }
+#start h1 { margin: 4vh 0 0; font-size: clamp(36px, 6.4vw, 76px); font-weight: 800; letter-spacing: -0.02em; }
+#start .event { margin-top: 6px; font-size: clamp(15px, 1.7vw, 20px); color: var(--blue-d); font-weight: 600; }
+#start .pick { margin-top: 3.2vh; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#start .pick button { min-width: 108px; padding: 16px 22px; border-radius: 16px; background: var(--paper);
+  border: 2px solid var(--blue); color: var(--blue-d); font-size: clamp(18px, 2vw, 24px); font-weight: 700;
+  box-shadow: 0 3px 0 var(--blue); }
+#start .pick button:active { transform: translateY(3px); box-shadow: none; }
+#start .rule { margin-top: 14px; font-size: clamp(14px, 1.5vw, 18px); color: var(--ink); background: rgba(255,255,255,.75);
+  padding: 8px 14px; border-radius: 10px; }
+#start .staff { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  font-size: 14px; color: var(--muted); background: rgba(255,255,255,.7); padding: 8px 12px; border-radius: 10px; }
+
+/* quiz top bar */
+.bar { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.chip { background: var(--blue); color: #fff; font-weight: 700; border-radius: 999px; padding: 6px 14px; font-size: 17px; }
+.meta { color: var(--muted); font-size: 16px; font-weight: 600; }
+.dots { display: flex; gap: 6px; margin-left: auto; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,.8); border: 1.5px solid var(--blue); }
+.dots i.ok { background: var(--ok); border-color: var(--ok); }
+.dots i.no { background: var(--no); border-color: var(--no); }
+.dots i.now { background: var(--blue); }
+.timer { min-width: 64px; text-align: center; font-weight: 800; font-size: 20px; color: var(--blue-d);
+  background: var(--paper); border-radius: 12px; padding: 6px 10px; font-variant-numeric: tabular-nums; }
+.timer.over { color: #fff; background: var(--no); }
+.home { font-size: 14px; color: var(--muted); background: rgba(255,255,255,.7); padding: 8px 12px; border-radius: 10px; }
+
+/* question body: characters on both sides, content in the middle */
+.stage { flex: 1; display: grid; grid-template-columns: minmax(150px, 20%) 1fr minmax(150px, 20%); align-items: end; gap: 12px; min-height: 0; }
+.stage.wide { grid-template-columns: 1fr; }
+.content { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; padding: 8px 0; }
+.who { display: flex; flex-direction: column; align-items: center; border-radius: 24px; padding: 6px; transition: transform .08s; }
+.who img { width: 100%; max-width: 230px; aspect-ratio: 1; object-fit: cover; border-radius: 20px; }
+.who span { margin-top: 6px; background: var(--paper); border: 2px solid var(--blue); color: var(--blue-d); font-weight: 800;
+  font-size: 24px; border-radius: 14px; padding: 8px 0; width: 100%; max-width: 200px; text-align: center; box-shadow: 0 3px 0 var(--blue); }
+.who:active { transform: scale(.96); }
+/* write the answer on the blank sign each character holds */
+.sign { position: relative; width: 100%; max-width: 230px; }
+.ans .sign { max-width: 280px; }
+.sign b { position: absolute; left: 50%; transform: translate(-50%, -50%); color: var(--blue-d); font-weight: 800; font-size: clamp(16px, 2.4vw, 30px); white-space: nowrap; }
+.sign.robot b { top: 63%; }
+.sign.kid b { top: 51%; }
+.lines { background: var(--paper); border-radius: 22px; padding: 4vh 4vw; text-align: center; font-weight: 600; line-height: 1.55;
+  box-shadow: 0 2px 0 rgba(74,123,192,.25); max-width: 100%; }
+.prompt { margin-top: 16px; font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; color: var(--blue-d); text-align: center; }
+.photo { max-width: 100%; max-height: 100%; min-height: 0; flex: 1; object-fit: contain; border-radius: 14px; background: #fff; }
+.pair { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; min-height: 0; }
+.pair button, .pair figure { margin: 0; display: flex; flex-direction: column; min-height: 0; align-items: center; }
+.pair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 14px; }
+.pair .tag { margin-top: 10px; background: var(--paper); border: 2px solid var(--blue); color: var(--blue-d); font-weight: 800; font-size: 22px;
+  border-radius: 14px; padding: 8px 26px; box-shadow: 0 3px 0 var(--blue); }
+.pair button:active .tag { transform: translateY(3px); box-shadow: none; }
+
+/* answer */
+.ans { flex: 1; display: grid; grid-template-columns: minmax(170px, 24%) 1fr; gap: 20px; align-items: center; min-height: 0; }
+.ans.wide { grid-template-columns: 1fr; }
+.ans.pic { grid-template-columns: 42% 1fr; }
+.ans.pic .photo { max-height: 70vh; width: 100%; }
+.ans .char img { width: 100%; max-width: 280px; aspect-ratio: 1; object-fit: cover; border-radius: 24px; }
+.card { background: var(--paper); border-radius: 24px; padding: 26px 30px; box-shadow: 0 2px 0 rgba(74,123,192,.25); min-height: 0; overflow: auto; }
+.verdict { display: inline-block; font-weight: 800; font-size: 18px; color: #fff; border-radius: 999px; padding: 6px 14px; margin-bottom: 10px; }
+.verdict.ok { background: var(--ok); } .verdict.no { background: var(--no); } .verdict.skip { background: var(--muted); }
+.card h2 { margin: 0 0 10px; font-size: clamp(28px, 3.4vw, 42px); color: var(--blue-d); }
+.card p { margin: 0; font-size: clamp(18px, 2vw, 24px); line-height: 1.6; }
+.card .again { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: clamp(15px, 1.6vw, 19px); line-height: 1.6; text-align: center; }
+.card .src { margin-top: 12px; color: var(--muted); font-size: 13px; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.mini figure { margin: 0; position: relative; }
+.mini img { width: 100%; height: 38vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; }
+.mini figcaption { position: absolute; left: 8px; top: 8px; font-weight: 800; color: #fff; border-radius: 10px; padding: 4px 10px; font-size: 16px; }
+.mini .ai { background: var(--blue); } .mini .hu { background: var(--muted); }
+.next { margin-top: 16px; align-self: flex-end; background: var(--blue); color: #fff; font-weight: 800; font-size: 22px;
+  border-radius: 16px; padding: 14px 34px; box-shadow: 0 3px 0 var(--blue-d); }
+.next:active { transform: translateY(3px); box-shadow: none; }
+.foot { display: flex; justify-content: flex-end; }
+
+/* result */
+#result { align-items: center; justify-content: center; text-align: center; }
+#result .score { font-size: clamp(72px, 11vw, 140px); font-weight: 800; color: var(--blue-d); line-height: 1; }
+#result .score small { font-size: .4em; color: var(--muted); }
+#result .msg { margin-top: 18px; font-size: clamp(24px, 3vw, 36px); font-weight: 800; }
+#result .sub { margin-top: 8px; font-size: clamp(16px, 1.8vw, 21px); color: var(--muted); }
+#result .row { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#result .row b { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-size: 15px; }
+#result .row b.ok { background: var(--ok); } #result .row b.no { background: var(--no); }
+#result .btns { margin-top: 30px; display: flex; gap: 12px; }
+.ghost { background: var(--paper); border: 2px solid var(--blue); color: var(--blue-d); font-weight: 700; font-size: 20px;
+  border-radius: 16px; padding: 12px 26px; }
+
+/* staff log */
+#log { background: #F4F8FC; overflow: auto; }
+#log h2 { margin: 6px 0 14px; font-size: 26px; }
+#log .nums { display: flex; gap: 12px; flex-wrap: wrap; }
+#log .nums div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 18px; min-width: 140px; }
+#log .nums b { display: block; font-size: 30px; color: var(--blue-d); }
+#log .nums span { color: var(--muted); font-size: 14px; }
+#log table { margin-top: 18px; border-collapse: collapse; background: #fff; font-size: 15px; width: 100%; }
+#log th, #log td { border: 1px solid var(--line); padding: 7px 8px; text-align: center; }
+#log th { background: #EEF3FA; }
+#log .tools { margin-top: 18px; display: flex; gap: 10px; padding-bottom: 20px; }
+
+@media (max-width: 760px) {
+  .stage { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
+  .stage .content { grid-column: 1 / -1; grid-row: 1; }
+  .who img { max-width: 120px; }
+  .ans { grid-template-columns: 1fr; } .ans .char { display: none; }
+}
+</style>
+</head>
+<body>
+
+<section id="start" class="screen on">
+  <h1>AI일까, 사람일까?</h1>
+  <div class="event">GDG Seoul DevFest 2026</div>
+  <div class="pick" id="pick"></div>
+  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 도장</div>
+  <button class="staff" id="openLog">기록</button>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="bar">
+    <button class="home" id="home">처음으로</button>
+    <span class="chip" id="chip"></span>
+    <span class="meta" id="meta"></span>
+    <div class="dots" id="dots"></div>
+    <div class="timer" id="timer"></div>
+  </div>
+  <div id="body" style="flex:1; display:flex; flex-direction:column; min-height:0;"></div>
+</section>
+
+<section id="result" class="screen">
+  <div class="score" id="score"></div>
+  <div class="msg" id="msg"></div>
+  <div class="sub" id="sub"></div>
+  <div class="row" id="row"></div>
+  <div class="btns">
+    <button class="next" id="again">처음으로</button>
+  </div>
+</section>
+
+<section id="log" class="screen">
+  <div class="bar"><button class="home" id="closeLog">닫기</button></div>
+  <h2>오늘 기록 (이 기기)</h2>
+  <div class="nums" id="nums"></div>
+  <div id="tables"></div>
+  <div class="tools">
+    <button class="ghost" id="resetLog">기록 지우기</button>
+  </div>
+</section>
+
+<script src="quiz.js"></script>
+<script>
+const SECONDS = 10, PASS = 6;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const isPair = (q) => q.style === 'pair' || q.style === 'pair_text';
+let S = null; // { set, i, marks: [true/false per scored question] }
+let tick = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id));
+}
+
+// ---- start ----
+QUIZ.forEach((_, k) => {
+  const b = document.createElement('button');
+  b.textContent = `${k + 1}세트`;
+  b.onclick = () => begin(k);
+  $('pick').appendChild(b);
+});
+function begin(k) {
+  S = { set: k, i: 0, marks: [] };
+  ask();
+}
+
+// ---- question ----
+function dots() {
+  const qs = QUIZ[S.set].filter((q) => q.level !== '보너스');
+  $('dots').innerHTML = qs.map((_, k) => {
+    const m = S.marks[k];
+    return `<i class="${m === true ? 'ok' : m === false ? 'no' : k === S.i ? 'now' : ''}"></i>`;
+  }).join('');
+}
+function header(q) {
+  const bonus = q.level === '보너스';
+  $('chip').textContent = bonus ? '보너스' : `Q${q.n}`;
+  $('meta').textContent = bonus ? `${S.set + 1}세트 · 점수 제외` : `${S.set + 1}세트 · ${q.level} · ${q.kind}`;
+  dots();
+}
+function startTimer() {
+  stopTimer();
+  let left = SECONDS;
+  const t = $('timer');
+  t.classList.remove('over'); t.style.visibility = 'visible';
+  t.textContent = `${left}초`;
+  tick = setInterval(() => {
+    left -= 1;
+    if (left > 0) { t.textContent = `${left}초`; return; }
+    t.textContent = '시간 끝'; t.classList.add('over'); stopTimer(true);
+  }, 1000);
+}
+function stopTimer(keep) { clearInterval(tick); tick = null; if (!keep) $('timer').style.visibility = 'hidden'; }
+
+function textBlock(lines, big) {
+  const n = lines.join('').length;
+  const size = n < 40 ? 'clamp(26px,3.6vw,46px)' : n < 90 ? 'clamp(22px,3vw,38px)' : 'clamp(19px,2.4vw,30px)';
+  return `<div class="lines" style="font-size:${big ? size : '20px'}">${lines.map(esc).join('<br>')}</div>`;
+}
+function ask() {
+  const q = QUIZ[S.set][S.i];
+  header(q);
+  const body = $('body');
+  const prompt = `<div class="prompt">${esc(q.prompt || 'AI일까, 사람일까?')}</div>`;
+  if (isPair(q)) {
+    const items = q.style === 'pair'
+      ? q.images.map((im, k) => `<button data-a="${'AB'[k]}"><img src="${im.path}" alt="${esc(im.desc || '')}"><span class="tag">${'AB'[k]}</span></button>`)
+      : q.texts.map((t, k) => `<button data-a="${'AB'[k]}">${textBlock(t.lines, false)}<span class="tag">${'AB'[k]}</span></button>`);
+    body.innerHTML = `<div class="stage wide"><div class="content"><div class="pair">${items.join('')}</div>${prompt}</div></div>`;
+  } else {
+    const main = q.style === 'image'
+      ? `<img class="photo" src="${q.image}" alt="${esc(q.desc || '')}">`
+      : textBlock(q.sample, true);
+    body.innerHTML = `<div class="stage">
+      <button class="who" data-a="AI"><div class="sign robot"><img src="img/char_robot.webp" alt=""><b>AI</b></div><span>AI</span></button>
+      <div class="content">${main}${prompt}</div>
+      <button class="who" data-a="사람"><div class="sign kid"><img src="img/char_kid.webp" alt=""><b>사람</b></div><span>사람</span></button></div>`;
+  }
+  body.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => answer(b.dataset.a));
+  show('quiz');
+  startTimer();
+}
+
+// ---- answer ----
+function answer(pick) {
+  stopTimer();
+  const q = QUIZ[S.set][S.i];
+  const bonus = q.level === '보너스';
+  const right = pick === q.answer;
+  if (!bonus) S.marks[S.i] = right;
+  dots();
+  const head = isPair(q) ? `정답은 ${q.answer}` : `정답은 ${q.answer}`;
+  const verdict = bonus ? '<span class="verdict skip">보너스</span>'
+    : `<span class="verdict ${right ? 'ok' : 'no'}">${right ? '맞았어요' : '아쉬워요'}</span>`;
+  let extra = '';
+  if (q.style === 'pair') {
+    extra = `<div class="mini">${q.images.map((im, k) => {
+      const ai = 'AB'[k] === q.answer;
+      return `<figure><img src="${im.path}" alt=""><figcaption class="${ai ? 'ai' : 'hu'}">${'AB'[k]} · ${ai ? 'AI' : '사람'}</figcaption></figure>`;
+    }).join('')}</div>`;
+  }
+  const again = (q.sample && q.style !== 'bonus') ? `<div class="again">${q.sample.map(esc).join('<br>')}</div>` : '';
+  const src = q.source ? `<div class="src">출처: ${esc(q.source)}</div>` : '';
+  const card = `<div class="card">${verdict}<h2>${esc(head)}${isPair(q) ? '가 AI' : ''}</h2>${extra}<p>${esc(q.reveal)}</p>${again}${src}</div>`;
+  const last = S.i === QUIZ[S.set].length - 1;
+  const charImg = q.answer === '사람' ? 'char_kid' : 'char_robot';
+  $('body').innerHTML = isPair(q)
+    ? `<div class="ans wide">${card}</div>`
+    : q.style === 'image'
+      ? `<div class="ans pic"><img class="photo" src="${q.image}" alt="">${card}</div>`
+      : `<div class="ans"><div class="char sign ${charImg === 'char_kid' ? 'kid' : 'robot'}"><img src="img/${charImg}.webp" alt=""><b>${q.answer}</b></div>${card}</div>`;
+  const foot = document.createElement('div');
+  foot.className = 'foot';
+  foot.innerHTML = `<button class="next">${last ? '결과 보기' : '다음'}</button>`;
+  foot.firstChild.onclick = () => { if (last) finish(); else { S.i += 1; ask(); } };
+  $('body').appendChild(foot);
+}
+
+// ---- result ----
+function finish() {
+  const marks = S.marks.filter((m) => m !== undefined);
+  const score = marks.filter(Boolean).length;
+  const total = QUIZ[S.set].filter((q) => q.level !== '보너스').length;
+  $('score').innerHTML = `${score}<small> / ${total}</small>`;
+  const pass = score >= PASS;
+  $('msg').textContent = pass ? '도장 받으세요!' : `${PASS}개부터 도장이에요`;
+  $('sub').textContent = pass ? '스태프에게 프리퀀시를 보여 주세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
+  $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}</b>`).join('');
+  save({ t: Date.now(), set: S.set + 1, marks: S.marks.map((m) => (m ? 1 : 0)), score });
+  show('result');
+}
+$('again').onclick = () => { S = null; show('start'); };
+$('home').onclick = () => { if (confirm('이번 판을 그만하고 처음으로 갈까요? 기록은 남지 않아요.')) { stopTimer(); S = null; show('start'); } };
+
+// ---- staff log (localStorage on this iPad) ----
+const KEY = 'ai-or-human-log';
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+function save(r) { try { const a = load(); a.push(r); localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* storage off */ } }
+function renderLog() {
+  const a = load();
+  const stamps = a.filter((r) => r.score >= PASS).length;
+  const avg = a.length ? (a.reduce((s, r) => s + r.score, 0) / a.length).toFixed(1) : '-';
+  $('nums').innerHTML = [['참여', a.length], ['도장', stamps], ['평균 점수', avg]]
+    .map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+  $('tables').innerHTML = QUIZ.map((qs, s) => {
+    const rs = a.filter((r) => r.set === s + 1);
+    if (!rs.length) return '';
+    const scored = qs.filter((q) => q.level !== '보너스');
+    const cells = scored.map((q, k) => {
+      const ok = rs.filter((r) => r.marks[k]).length;
+      return `<td>${Math.round((ok / rs.length) * 100)}%</td>`;
+    }).join('');
+    return `<table><tr><th>${s + 1}세트 (${rs.length}명)</th>${scored.map((q) => `<th>Q${q.n}</th>`).join('')}</tr>
+      <tr><td>정답률</td>${cells}</tr>
+      <tr><td>정답</td>${scored.map((q) => `<td>${isPair(q) ? q.answer : q.answer}</td>`).join('')}</tr></table>`;
+  }).join('') || '<p style="color:var(--muted)">아직 기록이 없어요.</p>';
+}
+$('openLog').onclick = () => { renderLog(); show('log'); };
+$('closeLog').onclick = () => show('start');
+$('resetLog').onclick = () => { if (confirm('이 기기의 기록을 모두 지울까요?')) { try { localStorage.removeItem(KEY); } catch (e) {} renderLog(); } };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

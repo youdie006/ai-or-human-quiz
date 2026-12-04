@@ -1,0 +1,10 @@
+{
+  "name": "AI일까, 사람일까?",
+  "short_name": "AI일까 사람일까",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#B6E1F5",
+  "theme_color": "#4A7BC0",
+  "icons": [{ "src": "img/char_robot.webp", "sizes": "512x512", "type": "image/webp" }]
+}
