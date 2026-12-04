@@ -168,7 +168,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 <section id="start" class="screen on">
   <h1>AI일까, 사람일까?</h1>
   <div class="event">GDG Seoul DevFest 2026</div>
-  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 프리퀀시</div>
+  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 도장</div>
   <div class="pick" id="pick"></div>
   <button class="staff" id="openLog">기록</button>
 </section>
@@ -341,8 +341,8 @@ function finish() {
   const total = QUIZ[S.set].filter((q) => q.level !== '보너스').length;
   $('score').innerHTML = `${score}<small> / ${total}</small>`;
   const pass = score >= PASS;
-  $('msg').textContent = pass ? '프리퀀시 받으세요!' : `${PASS}개부터 프리퀀시를 드려요`;
-  $('sub').textContent = pass ? '스태프에게 프리퀀시를 받아 가세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
+  $('msg').textContent = pass ? '도장 받으세요!' : `${PASS}개부터 도장을 드려요`;
+  $('sub').textContent = pass ? '스태프에게 내 QR을 보여 주세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
   $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}<i>${m ? 'O' : 'X'}</i></b>`).join('');
   save({ t: Date.now(), set: S.set + 1, marks: S.marks.map((m) => (m ? 1 : 0)), score });
   show('result');
@@ -358,7 +358,7 @@ function renderLog() {
   const a = load();
   const stamps = a.filter((r) => r.score >= PASS).length;
   const avg = a.length ? (a.reduce((s, r) => s + r.score, 0) / a.length).toFixed(1) : '-';
-  $('nums').innerHTML = [['참여', a.length], ['프리퀀시 지급', stamps], ['평균 점수', avg]]
+  $('nums').innerHTML = [['참여', a.length], ['도장 지급', stamps], ['평균 점수', avg]]
     .map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
   $('tables').innerHTML = QUIZ.map((qs, s) => {
     const rs = a.filter((r) => r.set === s + 1);
