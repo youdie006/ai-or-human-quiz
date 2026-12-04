@@ -438,7 +438,7 @@ function finish() {
   const pass = score >= PASS;
   $('msg').textContent = pass ? '도장 받으세요!' : `${PASS}개부터 도장을 드려요`;
   $('sub').textContent = pass ? '스태프에게 내 QR을 보여 주세요.' : '다른 세트로 다시 도전할 수 있어요. 재도전은 2번까지.';
-  $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}<i>${m ? '맞음' : '✕'}</i></b>`).join('');
+  $('row').innerHTML = S.marks.map((m, k) => `<b class="${m ? 'ok' : 'no'}">Q${k + 1}<i>${m ? '맞음' : 'X'}</i></b>`).join('');
   const st = $('rstamp');
   st.style.display = pass ? '' : 'none';
   if (pass) st.animate(reduced() ? [{ opacity: 0 }, { opacity: 1 }]
