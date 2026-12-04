@@ -57,30 +57,24 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .home { font-size: 24px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.8); padding: 14px 20px; border-radius: 14px; }
 
 /* question body: characters on both sides, content in the middle */
-.stage { flex: 1; display: grid; grid-template-columns: minmax(190px, 19%) 1fr minmax(190px, 19%); align-items: end; gap: 12px; min-height: 0; }
-.stage.wide { grid-template-columns: 1fr; }
-.content { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; padding: 8px 0; }
-.who { display: flex; flex-direction: column; align-items: center; border-radius: 24px; padding: 6px; transition: transform .08s; }
-.who img { width: 100%; max-width: 250px; aspect-ratio: 1; object-fit: cover; border-radius: 20px; }
-.who span { margin-top: 8px; background: var(--blue); border: 0; color: #fff; font-weight: 800;
-  font-size: clamp(40px, 4.6vw, 56px); border-radius: 20px; padding: 22px 0; width: 100%; max-width: 300px; text-align: center; box-shadow: 0 5px 0 var(--blue-d); }
-.who:active { transform: scale(.96); }
-/* write the answer on the blank sign each character holds */
-.sign { position: relative; width: 100%; max-width: 250px; }
-.ans .sign { max-width: 280px; }
-.sign b { position: absolute; left: 50%; transform: translate(-50%, -50%); color: var(--blue-d); font-weight: 800; font-size: clamp(16px, 2.4vw, 30px); white-space: nowrap; font-size: clamp(22px, 3vw, 38px); }
-.sign.robot b { top: 63%; }
-.sign.kid b { top: 51%; }
-.lines { background: var(--paper); border-radius: 22px; padding: 3vh 2.4vw; width: 100%; text-align: center; font-weight: 600; line-height: 1.55;
+.stage { flex: 1; display: flex; flex-direction: column; min-height: 0; gap: 16px; padding-bottom: 6px; }
+.content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; }
+/* the two answer buttons: one row, centred under the question, same size */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: min(920px, 94%); margin: 0 auto; }
+.choice { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 140px; padding: 10px 24px;
+  background: var(--paper); border: 3px solid var(--blue); border-radius: 28px; box-shadow: 0 7px 0 var(--blue); transition: transform .06s; }
+.choice img { width: 116px; height: 116px; border-radius: 22px; object-fit: cover; }
+.choice span { font-size: clamp(46px, 5.4vw, 64px); font-weight: 800; color: var(--blue-d); letter-spacing: -0.01em; }
+.choice:active { transform: translateY(7px); box-shadow: none; }
+.lines { background: var(--paper); border-radius: 22px; padding: 3vh 3vw; width: min(920px, 100%); text-align: center; font-weight: 600; line-height: 1.55;
   box-shadow: 0 2px 0 rgba(74,123,192,.25); max-width: 100%; }
-.prompt { margin-top: 16px; font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; color: var(--blue-d); text-align: center; }
+.prompt { margin-top: 14px; font-size: clamp(24px, 2.8vw, 34px); font-weight: 800; color: var(--blue-d); text-align: center; }
 .photo { max-width: 100%; max-height: 100%; min-height: 0; flex: 1; object-fit: contain; border-radius: 14px; background: #fff; }
-.pair { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; min-height: 0; }
-.pair button, .pair figure { margin: 0; display: flex; flex-direction: column; min-height: 0; align-items: center; }
-.pair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; object-position: center bottom; border-radius: 14px; }
-.pair .tag { margin-top: 12px; background: var(--blue); border: 0; color: #fff; font-weight: 800; font-size: clamp(40px, 4.6vw, 56px);
-  border-radius: 20px; padding: 18px 100px; box-shadow: 0 5px 0 var(--blue-d); }
-.pair button:active .tag { transform: translateY(3px); box-shadow: none; }
+.pair { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; min-height: 0; }
+.pair figure { margin: 0; position: relative; display: flex; min-height: 0; }
+.pair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 14px; }
+.pair figcaption { position: absolute; left: 12px; top: 12px; background: var(--blue); color: #fff; font-weight: 800;
+  font-size: 34px; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; }
 
 /* answer */
 .ans { flex: 1; display: grid; grid-template-columns: minmax(170px, 24%) 1fr; gap: 20px; align-items: center; min-height: 0; }
@@ -133,9 +127,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #log .tools { margin-top: 18px; display: flex; gap: 10px; padding-bottom: 20px; }
 
 @media (max-width: 760px) {
-  .stage { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; }
-  .stage .content { grid-column: 1 / -1; grid-row: 1; }
-  .who img { max-width: 120px; }
+  .choices { gap: 14px; }
+  .choice { min-height: 96px; gap: 10px; }
+  .choice img { width: 64px; height: 64px; }
   .ans { grid-template-columns: 1fr; } .ans .char { display: none; }
 }
 </style>
@@ -236,7 +230,7 @@ function stopTimer(keep) { clearInterval(tick); tick = null; if (!keep) $('timer
 
 function textBlock(lines, big) {
   const n = lines.join('').length;
-  const size = n < 40 ? 'clamp(36px,4.8vw,60px)' : n < 90 ? 'clamp(30px,3.8vw,48px)' : 'clamp(26px,3.2vw,40px)';
+  const size = n < 40 ? 'clamp(32px,4.2vw,52px)' : n < 90 ? 'clamp(28px,3.4vw,42px)' : 'clamp(24px,2.8vw,34px)';
   return `<div class="lines" style="font-size:${big ? size : '20px'}">${lines.map(esc).join('<br>')}</div>`;
 }
 function ask() {
@@ -244,20 +238,21 @@ function ask() {
   header(q);
   const body = $('body');
   const prompt = `<div class="prompt">${esc(q.prompt || 'AI일까, 사람일까?')}</div>`;
+  const btn = (a, img) => `<button class="choice" data-a="${a}">${img ? `<img src="img/${img}.webp" alt="">` : ''}<span>${a}</span></button>`;
+  let main, choices;
   if (isPair(q)) {
     const items = q.style === 'pair'
-      ? q.images.map((im, k) => `<button data-a="${'AB'[k]}"><img src="${im.path}" alt="${esc(im.desc || '')}"><span class="tag">${'AB'[k]}</span></button>`)
-      : q.texts.map((t, k) => `<button data-a="${'AB'[k]}">${textBlock(t.lines, false)}<span class="tag">${'AB'[k]}</span></button>`);
-    body.innerHTML = `<div class="stage wide"><div class="content"><div class="pair">${items.join('')}</div>${prompt}</div></div>`;
+      ? q.images.map((im, k) => `<figure><img src="${im.path}" alt="${esc(im.desc || '')}"><figcaption>${'AB'[k]}</figcaption></figure>`)
+      : q.texts.map((t, k) => `<figure>${textBlock(t.lines, false)}<figcaption>${'AB'[k]}</figcaption></figure>`);
+    main = `<div class="pair">${items.join('')}</div>`;
+    choices = btn('A') + btn('B');
   } else {
-    const main = q.style === 'image'
+    main = q.style === 'image'
       ? `<img class="photo" src="${q.image}" alt="${esc(q.desc || '')}">`
       : textBlock(q.sample, true);
-    body.innerHTML = `<div class="stage">
-      <button class="who" data-a="AI"><div class="sign robot"><img src="img/char_robot.webp" alt=""><b>AI</b></div><span>AI</span></button>
-      <div class="content">${main}${prompt}</div>
-      <button class="who" data-a="사람"><div class="sign kid"><img src="img/char_kid.webp" alt=""><b>사람</b></div><span>사람</span></button></div>`;
+    choices = btn('AI', 'char_robot') + btn('사람', 'char_kid');
   }
+  body.innerHTML = `<div class="stage"><div class="content">${main}${prompt}</div><div class="choices">${choices}</div></div>`;
   body.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => answer(b.dataset.a));
   show('quiz');
   startTimer();
