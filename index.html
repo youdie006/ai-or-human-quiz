@@ -266,36 +266,43 @@ QUIZ.forEach((_, k) => {
   $('pick').appendChild(b);
 });
 const NSETS = QUIZ.length;
-// Hidden hell mode: 10 of the 15 hardest questions from all sets, shuffled, no bonus.
-function hellSet() {
-  const hard = QUIZ.slice(0, NSETS).flat().filter((q) => q.level === '어려움');
-  for (let i = hard.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [hard[i], hard[j]] = [hard[j], hard[i]]; }
-  return hard.slice(0, 10).map((q, k) => ({ ...q, n: k + 1 }));
-}
+// Hidden hell modes: three extra hard sets (window.HELL), each opened by tapping a spot
+// in the start art 5 times quickly. Characters turn into their devil versions.
+const HELLS = { star: 0, door: 1, tree: 2 };
+const HELL_NAME = ['헬 모드 1', '헬 모드 2', '헬 모드 3'];
+const ch = (name) => (S && S.hell ? `${name}_hell` : name);
 function begin(k) {
-  const hell = k === 'hell';
-  if (hell) QUIZ[NSETS] = hellSet();
-  S = { set: hell ? NSETS : k, i: 0, marks: [], hell };
-  $('quiz').classList.toggle('hell', hell);
+  const h = HELLS[k];
+  const hell = h !== undefined && window.HELL && HELL[h];
+  if (hell) QUIZ[NSETS] = HELL[h];
+  S = { set: hell ? NSETS : k, i: 0, marks: [], hell: hell ? HELL_NAME[h] : null };
+  $('quiz').classList.toggle('hell', !!hell);
   ask();
 }
-const setName = () => (S.hell ? '헬 모드' : `${S.set + 1}세트`);
-// Tapping the door of the house in the start art 5 times quickly opens hell mode.
-// The art is background-size: cover anchored centre-bottom, so map the tap into image pixels.
-let doorTaps = 0, doorTimer = null;
+const setName = () => (S.hell || `${S.set + 1}세트`);
+// Hit areas in art pixels (the 1536x864 art is background-size: cover anchored centre-bottom).
+const SPOTS = [
+  { key: 'door', x0: 1195, x1: 1320, y0: 625, y1: 755 },  // door of the house
+  { key: 'star', x0: 90, x1: 300, y0: 150, y1: 300 },     // big star top left (above the set buttons)
+  { key: 'tree', x0: 150, x1: 380, y0: 500, y1: 780 },    // small tree on the left (the big one is cropped on iPad)
+];
+let spotKey = null, spotTaps = 0, spotTimer = null;
 $('start').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
   const r = $('start').getBoundingClientRect();
   const sc = Math.max(r.width / 1536, r.height / 864);
   const ix = (e.clientX - r.left - (r.width - 1536 * sc) / 2) / sc;
   const iy = (e.clientY - r.top - (r.height - 864 * sc)) / sc;
-  if (ix < 1195 || ix > 1320 || iy < 625 || iy > 755) { doorTaps = 0; return; }
-  doorTaps += 1;
-  clearTimeout(doorTimer); doorTimer = setTimeout(() => { doorTaps = 0; }, 1500);
-  $('start').animate([{ transform: 'translateX(0)' }, { transform: `translateX(${doorTaps * 2}px)` }, { transform: 'translateX(0)' }], { duration: 120 });
-  if (doorTaps >= 5) {
-    doorTaps = 0;
+  const spot = SPOTS.find((p) => ix >= p.x0 && ix <= p.x1 && iy >= p.y0 && iy <= p.y1);
+  if (!spot) { spotTaps = 0; spotKey = null; return; }
+  spotTaps = spot.key === spotKey ? spotTaps + 1 : 1;
+  spotKey = spot.key;
+  clearTimeout(spotTimer); spotTimer = setTimeout(() => { spotTaps = 0; spotKey = null; }, 1500);
+  $('start').animate([{ transform: 'translateX(0)' }, { transform: `translateX(${spotTaps * 2}px)` }, { transform: 'translateX(0)' }], { duration: 120 });
+  if (spotTaps >= 5) {
+    const key = spotKey; spotTaps = 0; spotKey = null;
     $('start').animate([{ filter: 'none' }, { filter: 'hue-rotate(150deg) saturate(3) brightness(.6)' }], { duration: 500, fill: 'forwards' })
-      .finished.then(() => { $('start').getAnimations().forEach((a) => a.cancel()); begin('hell'); });
+      .finished.then(() => { $('start').getAnimations().forEach((a) => a.cancel()); begin(key); });
   }
 });
 
@@ -364,7 +371,7 @@ function ask() {
     main = q.style === 'image'
       ? `<img class="photo" data-flip="0" src="${q.image}" alt="${esc(q.desc || '')}">`
       : textBlock(q.sample, true).replace('<div class="lines"', '<div class="lines" data-flip="0"');
-    choices = btn('AI', 'char_robot') + btn('사람', 'char_kid');
+    choices = btn('AI', ch('char_robot')) + btn('사람', ch('char_kid'));
   }
   body.innerHTML = `<div class="stage"><div class="content">${main}${prompt}</div><div class="choices">${choices}</div></div>`;
   body.querySelectorAll('[data-a]').forEach((b) => b.onclick = () => {
@@ -395,8 +402,8 @@ function bigText(lines) {
   return `<div class="lines" style="font-size:${size}">${lines.map(esc).join('<br>')}</div>`;
 }
 const tag = (who) => who === 'AI'
-  ? '<span class="tag ai"><img src="img/char_robot.webp" alt="">AI</span>'
-  : '<span class="tag hu"><img src="img/char_kid.webp" alt="">사람</span>';
+  ? `<span class="tag ai"><img src="img/${ch('char_robot')}.webp" alt="">AI</span>`
+  : `<span class="tag hu"><img src="img/${ch('char_kid')}.webp" alt="">사람</span>`;
 
 function answer(pick) {
   stopTimer();
