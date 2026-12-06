@@ -71,13 +71,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .home { font-size: 24px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,.8); padding: 14px 20px; border-radius: 14px; }
 
 /* question body: characters on both sides, content in the middle */
-.stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; gap: 26px; }
+.stage { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; gap: 20px; }
 .content { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 0; width: 100%; }
 /* the two answer buttons: one row, centred under the question, same size */
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; width: min(1040px, 96%); }
-.choice { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 170px; padding: 10px 28px;
+.choice { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 128px; padding: 10px 28px;
   background: var(--paper); border: 3px solid var(--blue); border-radius: 28px; box-shadow: 0 7px 0 var(--blue); transition: transform .06s; }
-.choice img { width: 140px; height: 140px; border-radius: 22px; object-fit: cover; }
+.choice img { width: 104px; height: 104px; border-radius: 20px; object-fit: cover; }
 .choice span { font-size: clamp(58px, 6.6vw, 84px); font-weight: 800; color: var(--blue-d); letter-spacing: -0.01em; }
 .choice:active, .choice.picked { transform: translateY(7px); box-shadow: none; }
 .choice.picked { background: var(--fill); } .choice.picked span { color: #fff; }
@@ -89,9 +89,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .sign.kid b { top: 51%; }
 .lines { background: var(--paper); border-radius: 22px; padding: 3vh 3vw; width: min(920px, 100%); text-align: center; font-weight: 600; line-height: 1.55;
   box-shadow: 0 2px 0 rgba(74,123,192,.25); max-width: 100%; text-wrap: balance; }
-.prompt { margin-top: 18px; font-size: clamp(44px, 5.4vw, 66px); font-weight: 800; color: var(--blue-d); text-align: center; }
-.photo { max-width: 100%; max-height: 40vh; min-height: 0; object-fit: contain; border-radius: 14px; background: #fff; }
-.pair { height: 40vh; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; min-height: 0; }
+.prompt { margin-top: 12px; font-size: clamp(44px, 5.4vw, 66px); font-weight: 800; color: var(--blue-d); text-align: center; }
+.photo { max-width: 100%; max-height: 51vh; min-height: 0; object-fit: contain; border-radius: 14px; background: #fff; }
+.pair { height: 49vh; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; min-height: 0; }
 .pair figure { margin: 0; position: relative; display: flex; min-height: 0; }
 .pair img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 14px; }
 .pair figcaption { position: absolute; left: 12px; top: 12px; background: var(--fill); color: #fff; font-weight: 800;
@@ -104,7 +104,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .reveal.pairs { grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); gap: 26px; padding-top: 46px; }
 .item { min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
 .frame { position: relative; display: inline-flex; max-width: 100%; }
-.frame > img { display: block; max-width: 100%; max-height: 56vh; object-fit: contain; border-radius: 16px; background: #fff; }
+.frame > img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 16px; background: #fff; }
 .frame.txt { width: min(660px, 100%); }
 .reveal:not(.pairs) { padding-top: 50px; }
 .frame.txt > .lines { width: 100%; padding-top: 84px; }
@@ -205,7 +205,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 <section id="start" class="screen on">
   <h1>AI일까, 사람일까?</h1>
   <div class="event">GDG Seoul DevFest 2026</div>
-  <div class="rule">10문제 · 문제당 10초 · 6개 이상 맞히면 도장</div>
+  <div class="rule">10문제 · 문제당 20초 · 6개 이상 맞히면 도장</div>
   <div class="pick" id="pick"></div>
   <button class="staff" id="openLog">기록</button>
 </section>
@@ -245,7 +245,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 <script src="quiz.js"></script>
 <script>
-const SECONDS = 10, PASS = 6;
+const SECONDS = 20, PASS = 6;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isPair = (q) => q.style === 'pair' || q.style === 'pair_text';
@@ -295,7 +295,7 @@ function startTimer() {
   let left = SECONDS;
   const t = $('timer'), bar = $('tbar'), fill = $('tfill');
   const paint = () => {
-    const warn = left <= 3 && left > 0;
+    const warn = left <= 5 && left > 0;
     t.classList.toggle('warn', warn); bar.classList.toggle('warn', warn);
     t.classList.toggle('over', left <= 0); bar.classList.toggle('over', left <= 0);
     t.innerHTML = left > 0 ? `${left}<small>초</small>` : '시간 끝';
