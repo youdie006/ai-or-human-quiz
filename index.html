@@ -274,6 +274,7 @@ const ch = (name) => (S && S.hell ? `${name}_hell` : name);
 function begin(k) {
   const h = HELLS[k];
   const hell = h !== undefined && window.HELL && HELL[h];
+  if (h !== undefined && !hell) { location.reload(); return; } // stale data: reload picks up the hell sets
   if (hell) QUIZ[NSETS] = HELL[h];
   S = { set: hell ? NSETS : k, i: 0, marks: [], hell: hell ? HELL_NAME[h] : null };
   $('quiz').classList.toggle('hell', !!hell);
